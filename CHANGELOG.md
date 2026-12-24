@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to **MindForge** will be documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this repository tracks meaningful milestones rather than individual prompts or minor formatting edits. Git history is the authoritative record of code changes.
+
+---
+
+## [Unreleased]
+
+### Added
+- Established complete documentation foundation and AI agent operating instructions:
+  - Root guides: `AGENTS.md`, `README.md`, `CHANGELOG.md`, `TASKS.md`.
+  - Product docs: `docs/product/PROJECT_CONTEXT.md`, `docs/product/PRODUCT_SPEC.md`.
+  - Architecture docs: `docs/architecture/ARCHITECTURE.md`, `docs/architecture/API_CONTRACTS.md`, `docs/architecture/DATABASE_SCHEMA.md`, `docs/architecture/AGENT_DESIGN.md`.
+  - Engineering docs: `docs/engineering/ENGINEERING_RULES.md`, `docs/engineering/DEVELOPMENT_WORKFLOW.md`, `docs/engineering/DOCKER_GUIDE.md`.
+  - Architecture Decision Records: `docs/decisions/DECISIONS.md` (ADR-001 through ADR-010, including Drizzle ORM recommendation).
+
+### Notes
+- No application code, Dockerfiles, or database migrations have been implemented yet.
+
+---
+
+## [0.0.1] - 2026-12-24
+
+### Added
+- Initial repository skeleton (`apps/web`, `apps/api`, `engine/*`, `infrastructure/terraform`, `docs/*`).
+- MIT `LICENSE` and `.gitignore`.
+- Merged GitHub initial commit with local project foundation history on `main`.
