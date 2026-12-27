@@ -1,1 +1,196 @@
 @import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #060612;
+    color: #f8fafc;
+    font-family: Inter, "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+      BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Override browser autofill so dark inputs never turn stark white/light-blue */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #11122a inset !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    caret-color: #f8fafc;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(3deg);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 12s ease-in-out infinite;
+}
+
+.animate-float-slow-delayed {
+  animation: float-slow 15s ease-in-out 3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-slow-delayed {
+    animation: none;
+  }
+
+  .mf-btn-primary:active:not(:disabled),
+  .mf-btn-secondary:active:not(:disabled),
+  .mf-btn:hover .mf-btn-arrow {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Tactile Dark-SaaS Button System */
+.mf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 100ms ease,
+    box-shadow 150ms ease;
+}
+
+.mf-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.mf-btn:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+.mf-btn-sm {
+  height: 40px;
+  padding: 0 16px;
+}
+
+.mf-btn-lg {
+  height: 46px;
+  padding: 0 22px;
+}
+
+.mf-btn-primary {
+  border-radius: 9px;
+  background-color: #6d4aff;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0) 45%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 4px 10px rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.mf-btn-primary:hover:not(:disabled) {
+  background-color: #7a58ff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.mf-btn-primary:active:not(:disabled) {
+  background-color: #5a38e6;
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.mf-btn-primary:disabled {
+  background-color: #262845;
+  background-image: none;
+  color: #6e7191;
+  box-shadow: none;
+  border-color: rgba(255, 255, 255, 0.06);
+  cursor: not-allowed;
+}
+
+.mf-btn-secondary {
+  border-radius: 9px;
+  background-color: #13142b;
+  border: 1px solid #2d3057;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+  color: #e2e8f0;
+  font-weight: 550;
+  font-size: 14px;
+}
+
+.mf-btn-secondary:hover:not(:disabled) {
+  background-color: #1b1d3a;
+  border-color: #43477d;
+  color: #ffffff;
+}
+
+.mf-btn-secondary:active:not(:disabled) {
+  background-color: #0f1024;
+  transform: translateY(0.5px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.mf-btn-tertiary {
+  border-radius: 8px;
+  padding: 8px 12px;
+  background-color: transparent;
+  border: none;
+  color: #94a3b8;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.mf-btn-tertiary:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+}
+
+.mf-btn-tertiary:active {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.mf-btn-arrow {
+  width: 16px;
+  height: 16px;
+  transition: transform 160ms ease;
+}
+
+.mf-btn:hover .mf-btn-arrow {
+  transform: translateX(2px);
+}
+
+/* Override autofill for pill-shaped contact inputs on #2B2175 panel */
+.mf-contact-input:-webkit-autofill,
+.mf-contact-input:-webkit-autofill:hover,
+.mf-contact-input:-webkit-autofill:focus,
+.mf-contact-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #241c61 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff;
+  transition: background-color 5000s ease-in-out 0s;
+}
