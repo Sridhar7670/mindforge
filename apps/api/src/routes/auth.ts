@@ -9,6 +9,7 @@ import {
   requireAuth,
   signAuthToken,
 } from "../middleware/auth";
+import { isValidIanaTimeZone } from "../services/dates";
 
 export const authRouter = Router();
 
@@ -28,24 +29,6 @@ function formatUserProfile(user: UserRow) {
     timezone: user.timezone,
     createdAt: user.created_at,
   };
-}
-
-function isValidIanaTimeZone(tz: string): boolean {
-  if (!tz || tz.trim() !== tz) {
-    return false;
-  }
-  if (tz === "UTC") {
-    return true;
-  }
-  try {
-    if (typeof Intl.supportedValuesOf === "function") {
-      return Intl.supportedValuesOf("timeZone").includes(tz);
-    }
-    const resolved = Intl.DateTimeFormat(undefined, { timeZone: tz }).resolvedOptions().timeZone;
-    return resolved === tz;
-  } catch {
-    return false;
-  }
 }
 
 function isPgUniqueViolation(err: unknown): boolean {

@@ -1,0 +1,125 @@
+import { pool } from "./pool";
+
+const ICON_KEYS: Array<[string, string, string]> = [
+  ["anchor", "Anchor", "objects"],
+  ["apple", "Apple", "nature"],
+  ["award", "Award", "objects"],
+  ["backpack", "Backpack", "objects"],
+  ["banana", "Banana", "nature"],
+  ["battery", "Battery", "tech"],
+  ["bell", "Bell", "objects"],
+  ["bike", "Bike", "transport"],
+  ["bird", "Bird", "nature"],
+  ["book", "Book", "objects"],
+  ["bookmark", "Bookmark", "objects"],
+  ["box", "Box", "objects"],
+  ["briefcase", "Briefcase", "objects"],
+  ["brush", "Brush", "art"],
+  ["bug", "Bug", "nature"],
+  ["bus", "Bus", "transport"],
+  ["cake", "Cake", "food"],
+  ["calculator", "Calculator", "tech"],
+  ["calendar", "Calendar", "objects"],
+  ["camera", "Camera", "tech"],
+  ["candy", "Candy", "food"],
+  ["car", "Car", "transport"],
+  ["carrot", "Carrot", "food"],
+  ["cat", "Cat", "nature"],
+  ["cherry", "Cherry", "food"],
+  ["clock", "Clock", "objects"],
+  ["cloud", "Cloud", "nature"],
+  ["coffee", "Coffee", "food"],
+  ["compass", "Compass", "objects"],
+  ["cookie", "Cookie", "food"],
+  ["cpu", "CPU", "tech"],
+  ["crown", "Crown", "objects"],
+  ["cup-soda", "Soda Cup", "food"],
+  ["diamond", "Diamond", "objects"],
+  ["dice-5", "Dice", "games"],
+  ["dog", "Dog", "nature"],
+  ["droplet", "Droplet", "nature"],
+  ["drum", "Drum", "music"],
+  ["ear", "Ear", "body"],
+  ["earth", "Earth", "nature"],
+  ["egg", "Egg", "food"],
+  ["eye", "Eye", "body"],
+  ["fan", "Fan", "objects"],
+  ["feather", "Feather", "nature"],
+  ["fish", "Fish", "nature"],
+  ["flag", "Flag", "objects"],
+  ["flame", "Flame", "nature"],
+  ["flower", "Flower", "nature"],
+  ["folder", "Folder", "tech"],
+  ["footprint", "Footprint", "body"],
+  ["gamepad-2", "Gamepad", "games"],
+  ["gem", "Gem", "objects"],
+  ["ghost", "Ghost", "games"],
+  ["gift", "Gift", "objects"],
+  ["glasses", "Glasses", "objects"],
+  ["globe", "Globe", "nature"],
+  ["grape", "Grape", "food"],
+  ["guitar", "Guitar", "music"],
+  ["hammer", "Hammer", "tools"],
+  ["headphones", "Headphones", "tech"],
+  ["heart", "Heart", "symbols"],
+  ["home", "Home", "objects"],
+  ["hourglass", "Hourglass", "objects"],
+  ["ice-cream-cone", "Ice Cream", "food"],
+  ["key", "Key", "objects"],
+  ["keyboard", "Keyboard", "tech"],
+  ["lamp", "Lamp", "objects"],
+  ["leaf", "Leaf", "nature"],
+  ["lightbulb", "Lightbulb", "objects"],
+  ["lock", "Lock", "objects"],
+  ["magnet", "Magnet", "objects"],
+  ["mail", "Mail", "objects"],
+  ["map", "Map", "objects"],
+  ["medal", "Medal", "objects"],
+  ["mic", "Microphone", "tech"],
+  ["moon", "Moon", "nature"],
+  ["mountain", "Mountain", "nature"],
+  ["music", "Music", "music"],
+  ["paintbrush", "Paintbrush", "art"],
+  ["palette", "Palette", "art"],
+  ["paperclip", "Paperclip", "objects"],
+  ["pen", "Pen", "objects"],
+  ["phone", "Phone", "tech"],
+  ["piano", "Piano", "music"],
+  ["pizza", "Pizza", "food"],
+  ["plane", "Plane", "transport"],
+  ["plug", "Plug", "tech"],
+  ["printer", "Printer", "tech"],
+  ["puzzle", "Puzzle", "games"],
+  ["rocket", "Rocket", "transport"],
+  ["scissors", "Scissors", "tools"],
+  ["shield", "Shield", "objects"],
+  ["ship", "Ship", "transport"],
+  ["shirt", "Shirt", "objects"],
+  ["snowflake", "Snowflake", "nature"],
+  ["star", "Star", "symbols"],
+  ["sun", "Sun", "nature"],
+  ["trophy", "Trophy", "objects"],
+  ["umbrella", "Umbrella", "objects"],
+  ["watch", "Watch", "objects"],
+];
+
+export async function seedMemoryIcons(): Promise<void> {
+  const countRes = await pool.query<{ count: string }>(
+    "SELECT COUNT(*)::text AS count FROM memory_icons"
+  );
+  if (Number(countRes.rows[0]?.count ?? "0") >= ICON_KEYS.length) {
+    return;
+  }
+
+  const ids = ICON_KEYS.map(([id]) => id);
+  const labels = ICON_KEYS.map(([, label]) => label);
+  const keys = ICON_KEYS.map(([id]) => id);
+  const categories = ICON_KEYS.map(([, , category]) => category);
+
+  await pool.query(
+    `INSERT INTO memory_icons (id, label, icon_key, category)
+     SELECT * FROM UNNEST($1::varchar[], $2::varchar[], $3::varchar[], $4::varchar[])
+     ON CONFLICT (id) DO NOTHING`,
+    [ids, labels, keys, categories]
+  );
+}
