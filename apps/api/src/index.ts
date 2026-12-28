@@ -5,8 +5,10 @@ import pino from "pino";
 import { env } from "./config/env";
 import { runMigrations } from "./db/migrate";
 import { pool } from "./db/pool";
+import { seedMemoryIcons } from "./db/seed";
 import { csrfOriginCheck } from "./middleware/auth";
 import { authRouter } from "./routes/auth";
+import { challengesRouter } from "./routes/challenges";
 
 const logger = pino({ level: env.NODE_ENV === "production" ? "info" : "debug" });
 const app = express();
@@ -65,6 +67,7 @@ app.get("/api/health", async (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api", challengesRouter);
 
 app.use((_req, res) => {
   res.status(404).json({
@@ -93,6 +96,7 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 
 async function start(): Promise<void> {
   await runMigrations();
+  await seedMemoryIcons();
   const server = app.listen(env.API_PORT, () => {
     logger.info(`MindForge API listening on port ${env.API_PORT}`);
   });

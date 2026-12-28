@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "db:migrate": "tsx src/db/migrate.ts",
-    "test": "node --test"
+    "test": "tsx --test src/__tests__/*.test.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
