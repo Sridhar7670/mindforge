@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AuthenticatedDashboard } from "@/components/AuthenticatedDashboard";
 import { Footer } from "@/components/Footer";
 import { MindForgeLogo } from "@/components/MindForgeLogo";
 import { apiFetch, type UserProfile } from "@/lib/api";
@@ -454,64 +455,12 @@ export default function HomePage() {
     );
   }
 
-  // Authenticated User Dashboard View (preserves existing API & state)
+  // Authenticated User Dashboard View
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-white/[0.07] bg-[#060612]/75 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <MindForgeLogo />
-          <div className="flex items-center gap-3">
-            <span className="hidden rounded-full border border-white/10 bg-[#0E0F24] px-3 py-1 text-xs text-[#94A3B8] sm:inline-block">
-              🌐 {user.timezone}
-            </span>
-            <button
-              onClick={handleLogout}
-              className="mf-btn mf-btn-secondary mf-btn-sm"
-            >
-              Sign Out
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
-        <section className="rounded-2xl border border-white/[0.08] bg-[#0E0F24]/85 p-6 backdrop-blur-xl sm:p-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <span className="text-xs font-semibold tracking-[0.08em] text-[#22D3EE] uppercase">
-                MindForge Sanctuary
-              </span>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#F8FAFC] sm:text-3xl">
-                Welcome, {user.displayName}
-              </h1>
-              <p className="mt-1 text-sm text-[#94A3B8]">
-                Timezone:{" "}
-                <span className="font-medium text-[#E2E8F0]">
-                  {user.timezone}
-                </span>
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {logoutError && (
-          <div className="rounded-xl border border-[#F43F5E]/50 bg-[#F43F5E]/10 px-4 py-3 text-sm text-[#FDA4AF]">
-            {logoutError}
-          </div>
-        )}
-
-        <section className="rounded-2xl border border-[#3B3F76]/70 bg-[#0E0F24]/80 p-6 backdrop-blur-xl sm:p-8">
-          <h2 className="text-lg font-bold text-[#F8FAFC]">
-            Today&apos;s Daily Challenge
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
-            Day 1 foundation is live. Exercise generation and streak tracking
-            will connect here in Day 2.
-          </p>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+    <AuthenticatedDashboard
+      user={user}
+      logoutError={logoutError}
+      onLogout={handleLogout}
+    />
   );
 }

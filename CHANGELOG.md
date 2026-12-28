@@ -9,6 +9,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Implemented Day 3 authenticated dashboard and exercise UIs in `apps/web`:
+  - `AuthenticatedDashboard` with streak summary, lost-streak reset prompt, and persisted daily challenge loader.
+  - Paper-first `SudokuExercise` (display-only 9×9 grid with print button; no timer, score, or solution reveal).
+  - `VisualMemoryExercise` (3×3 observation countdown → hidden grid → recall Q&A backed by `/api/challenges/:id/verify-recall` and explicit 100-icon `lucide-react` `MemoryIcon` map).
+  - `ColorMemoryExercise` (3×3 circular drag/click reconstruction, 9-colour palette, Peek button, intra-stage locking, and full board reset between stages).
+  - `/history` chronological exercise log page.
 - Established complete documentation foundation and AI agent operating instructions:
   - Root guides: `AGENTS.md`, `README.md`, `CHANGELOG.md`, `TASKS.md`.
   - Product docs: `docs/product/PROJECT_CONTEXT.md`, `docs/product/PRODUCT_SPEC.md`.

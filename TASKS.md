@@ -10,55 +10,23 @@ Track project milestones, priorities, and dependencies here. Update status as ta
 
 - [x] **T-001 (P0):** Initialize repository structure, `.gitignore`, MIT `LICENSE`, and Git branch tracking (`main`, `docs/project-foundation`).
 - [x] **T-002 (P0):** Create complete documentation foundation and `AGENTS.md` operating manual.
+- [x] **T-010 – T-017 (P0/P1):** Workspace, Docker Compose, PostgreSQL migrations, 100-icon seed, registration (IANA timezone), login, and `HttpOnly` JWT cookie auth.
+- [x] **T-020 – T-026 (P0):** Deterministic Sudoku, Icon Spatial Memory, Colour Reconstruction, Rule-Based Exercise Selector, FastAPI internal routes, idempotent daily challenge & streak APIs.
+- [x] **T-030 – T-034 (P0):** Next.js auth pages, authenticated sanctuary dashboard, paper-first Sudoku UI, Icon Spatial Memory UI, Colour Reconstruction UI (with Peek, stage lock & board reset between stages), and Exercise History page.
 
 ---
 
 ## In Progress
 
-*(None — ready to begin Day 1 foundation.)*
+- [ ] **T-035 (P0):** End-to-end manual walkthrough in browser (registration, daily challenge, completion, streak reset) & timezone/DST verification.
 
 ---
 
-## Day 1 — Foundation & Authentication
+## Remaining — Day 3 Wrap-Up
 
 | ID | Priority | Task | Depends On | Notes |
 | --- | --- | --- | --- | --- |
-| T-010 | P0 | Add `pnpm-workspace.yaml`, root `package.json`, and `.env.example` | T-002 | JS/TS only (`apps/web`, `apps/api`) |
-| T-011 | P0 | Scaffold `apps/api` (Express + TypeScript + Zod + Pino + `/api/health`) | T-010 | Strict TS config, structured error middleware |
-| T-012 | P0 | Scaffold `apps/web` (Next.js App Router + TypeScript + Tailwind CSS) | T-010 | Basic layout and API connectivity check |
-| T-013 | P0 | Scaffold `engine/` (`pyproject.toml`, FastAPI, Pydantic, `/health`) | T-002 | Independent Python env (not managed by pnpm) |
-| T-014 | P0 | Create Dockerfiles (`apps/web`, `apps/api`, `engine`) and `docker-compose.yml` | T-011–T-013 | PostgreSQL service, volume, health checks, service-name networking |
-| T-015 | P0 | Configure `pg` pool, plain `.sql` migration runner (`schema_migrations`), and initial migration | T-011, T-014 | Raw SQL, `TIMESTAMPTZ` everywhere, no ORM |
-| T-016 | P1 | Seed ~100 meaningful icons (`memory_icons` table, idempotent) | T-015 | Default to `lucide-react` (FontAwesome also fine) |
-| T-017 | P0 | Implement registration (with required IANA timezone), login, logout, `/api/auth/me` | T-015 | Argon2id/bcrypt hash + signed JWT in `HttpOnly`, `Secure` (prod), `SameSite=Lax` cookie |
-
----
-
-## Day 2 — Exercises & Python Integration
-
-| ID | Priority | Task | Depends On | Notes |
-| --- | --- | --- | --- | --- |
-| T-020 | P0 | Implement deterministic Sudoku generator & unique-solution validator (`engine/generators/sudoku.py`) | T-013 | Basic difficulty params; `pytest` suite |
-| T-021 | P0 | Implement Icon Spatial Memory generator & recall validator (`engine/generators/visual_memory.py`) | T-013 | 3×3 grid, 9 cells, colour + icon recall Q&A, avoid recent hashes |
-| T-022 | P0 | Implement Colour Reconstruction generator & validator (`engine/generators/color_memory.py`) | T-013 | 3×3 circular grid, fixed base pattern, stages 1→9, board reset between stages |
-| T-023 | P0 | Implement Python **Rule-Based Exercise Selector** (`engine/selectors/rule_based.py`) | T-020–T-022 | Default Classic Mode; separate from generators |
-| T-024 | P0 | Expose internal FastAPI routes (`/internal/select-and-generate`, `/internal/generate/*`, `/internal/validate/*`) | T-023 | Optional `X-Internal-API-Key` header |
-| T-025 | P0 | Implement `GET /api/challenges/today` (idempotent per user-local calendar date) | T-017, T-024 | DST-safe local date calculation, persists challenge |
-| T-026 | P0 | Implement interaction validation, `POST /api/challenges/:id/complete`, streak calculation, history & `POST /api/streak/reset` | T-025 | Backend-owned; delegates recall/colour checks to `engine` |
-
----
-
-## Day 3 — Frontend, Testing & Deployment
-
-| ID | Priority | Task | Depends On | Notes |
-| --- | --- | --- | --- | --- |
-| T-030 | P0 | Build auth pages (Register with browser-detected timezone picker / Login) and protected shell | T-012, T-017 | User confirms or changes IANA timezone |
-| T-031 | P0 | Build Dashboard (today's challenge, current streak, lost-streak reset prompt, history link) | T-025, T-026 | Displays persisted challenge |
-| T-032 | P0 | Build Sudoku 9×9 UI (paper-first display) | T-025 | Display-only; no submit, timer, score, or solution reveal |
-| T-033 | P0 | Build Icon Spatial Memory 3×3 UI | T-026 | Observation countdown → hidden grid → recall Q&A |
-| T-034 | P0 | Build Colour Reconstruction 3×3 UI | T-026 | Drag-and-drop palette, Peek, stage lock, full board reset after each stage |
-| T-035 | P0 | Test auth, timezone/DST boundaries, streak logic, and clean `docker compose up --build` | T-030–T-034 | `pytest` + API tests + `tsc`/build |
-| T-036 | P0 | Push final changes to GitHub & deploy working app | T-035 | Any Docker + managed PostgreSQL host |
+| T-036 | P0 | Merge `feature/day3-exercises-ui` → `develop` → `main` & deploy working app | T-035 | Any Docker + managed PostgreSQL host |
 | T-037 | P2 | *(Optional, only if Classic Mode is working)* Add **AI-Assisted Exercise Selector** (`engine/selectors/ai_selector.py` + `engine/providers/`) with encrypted BYOK settings & automatic fallback | T-036 | Do not delay Day 3 deployment |
 
 ---
