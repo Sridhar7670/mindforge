@@ -19,6 +19,10 @@ const envSchema = z
       .default("http://engine:8000")
       .transform((val) => val.replace(/\/+$/, "")),
     INTERNAL_API_KEY: z.string().default("dev-internal-key"),
+    AI_ENCRYPTION_KEY: z
+      .string()
+      .optional()
+      .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined)),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === "production" && data.JWT_SECRET === DEV_JWT_SECRET) {

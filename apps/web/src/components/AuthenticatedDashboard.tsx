@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, Flame, History, RotateCcw, Trophy } from "lucide-react";
+import { CheckCircle2, Flame, History, RotateCcw, Settings, Trophy } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ColorMemoryExercise } from "@/components/ColorMemoryExercise";
 import { Footer } from "@/components/Footer";
@@ -106,6 +106,10 @@ export function AuthenticatedDashboard({
             <Link href="/history" className="mf-btn mf-btn-tertiary">
               <History className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">History</span>
+            </Link>
+            <Link href="/settings" className="mf-btn mf-btn-tertiary">
+              <Settings className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Settings</span>
             </Link>
             <button
               onClick={onLogout}
@@ -231,7 +235,11 @@ export function AuthenticatedDashboard({
                   </div>
                   <p className="mt-1 text-xs text-[#64748B]">
                     {challenge.challengeDate} · Day {challenge.routineDay} ·{" "}
-                    Classic Mode (Rule-Based)
+                    {challenge.selectionMode === "agent"
+                      ? "AI-Assisted"
+                      : challenge.selectionMode === "fallback"
+                        ? "Classic Mode (AI Fallback)"
+                        : "Classic Mode (Rule-Based)"}
                   </p>
                 </div>
               </div>

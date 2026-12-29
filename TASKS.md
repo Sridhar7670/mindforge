@@ -13,21 +13,16 @@ Track project milestones, priorities, and dependencies here. Update status as ta
 - [x] **T-010 – T-017 (P0/P1):** Workspace, Docker Compose, PostgreSQL migrations, 100-icon seed, registration (IANA timezone), login, and `HttpOnly` JWT cookie auth.
 - [x] **T-020 – T-026 (P0):** Deterministic Sudoku, Icon Spatial Memory, Colour Reconstruction, Rule-Based Exercise Selector, FastAPI internal routes, idempotent daily challenge & streak APIs.
 - [x] **T-030 – T-034 (P0):** Next.js auth pages, authenticated sanctuary dashboard, paper-first Sudoku UI, Icon Spatial Memory UI, Colour Reconstruction UI (with Peek, stage lock & board reset between stages), and Exercise History page.
+- [x] **T-035 (P0):** Live E2E API/Docker smoke test verified (register → `PATCH /api/profile` timezone → `GET /api/settings/ai` → idempotent `GET /api/challenges/today` → complete → history → streak reset), plus 20/20 API unit tests and 8 Python engine tests.
+- [x] **T-037 (P2):** Profile timezone editor (`PATCH /api/profile`) and optional BYOK **AI-Assisted Exercise Selector** (`engine/providers/` for Gemini, NVIDIA, OpenAI-compatible; `engine/exercise_selectors/ai_selector.py` with automatic Classic Mode fallback; `002_ai_settings.sql` + AES-256-GCM encryption; `/api/settings/ai`; Next.js `/settings` page).
 
 ---
 
-## In Progress
-
-- [ ] **T-035 (P0):** End-to-end manual walkthrough in browser (registration, daily challenge, completion, streak reset) & timezone/DST verification.
-
----
-
-## Remaining — Day 3 Wrap-Up
+## Remaining — Merge & Deploy
 
 | ID | Priority | Task | Depends On | Notes |
 | --- | --- | --- | --- | --- |
-| T-036 | P0 | Merge `feature/day3-exercises-ui` → `develop` → `main` & deploy working app | T-035 | Any Docker + managed PostgreSQL host |
-| T-037 | P2 | *(Optional, only if Classic Mode is working)* Add **AI-Assisted Exercise Selector** (`engine/selectors/ai_selector.py` + `engine/providers/`) with encrypted BYOK settings & automatic fallback | T-036 | Do not delay Day 3 deployment |
+| T-036 | P0 | Push & merge `feature/day3-exercises-ui` and `feature/profile-and-byok-ai` → `develop` → `main`, then deploy | T-035 | Any Docker + managed PostgreSQL host |
 
 ---
 

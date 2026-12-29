@@ -9,6 +9,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Implemented Profile timezone editing (`PATCH /api/profile`) and optional BYOK AI-Assisted Exercise Selection (`T-037`):
+  - `apps/api/migrations/002_ai_settings.sql` and AES-256-GCM encryption helper (`apps/api/src/services/crypto.ts`) + unit tests.
+  - `apps/api/src/routes/settings.ts` (`PATCH /api/profile`, `GET/PUT/DELETE /api/settings/ai` — never returns stored secrets).
+  - Modular Python LLM providers (`engine/providers/` for Gemini, NVIDIA, OpenAI-compatible) and `engine/exercise_selectors/ai_selector.py` with automatic Classic Mode fallback + unit tests.
+  - Next.js `/settings` page and dynamic selection-mode badge on the authenticated dashboard.
 - Implemented Day 3 authenticated dashboard and exercise UIs in `apps/web`:
   - `AuthenticatedDashboard` with streak summary, lost-streak reset prompt, and persisted daily challenge loader.
   - Paper-first `SudokuExercise` (display-only 9×9 grid with print button; no timer, score, or solution reveal).

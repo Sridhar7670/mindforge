@@ -54,6 +54,7 @@ services:
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
       ENGINE_URL: ${ENGINE_URL:-http://engine:8000}
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key}
+      AI_ENCRYPTION_KEY: ${AI_ENCRYPTION_KEY:-}
     ports:
       - "4000:4000"
     healthcheck:

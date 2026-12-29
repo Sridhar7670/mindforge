@@ -7,6 +7,7 @@ import {
   type ChallengeRecord,
   sanitizeChallengeForClient,
 } from "../services/challenge-sanitizer";
+import { decryptSecret } from "../services/crypto";
 import { getLocalDateString, toYmdString } from "../services/dates";
 import {
   buildStreakSummary,
@@ -103,6 +104,37 @@ challengesRouter.get("/challenges/today", async (req: AuthenticatedRequest, res,
       "SELECT id, label, icon_key FROM memory_icons WHERE is_active = true"
     );
 
+    let aiConfig:
+      | { provider: string; model: string; api_key: string; base_url: string | null }
+      | undefined;
+    if (env.AI_ENCRYPTION_KEY) {
+      const aiRes = await pool.query<{
+        enabled: boolean;
+        provider: string;
+        model: string;
+        base_url: string | null;
+        api_key_encrypted: string | null;
+      }>(
+        `SELECT enabled, provider, model, base_url, api_key_encrypted
+         FROM user_ai_settings WHERE user_id = $1`,
+        [userId]
+      );
+      const aiRow = aiRes.rows[0];
+      if (aiRow?.enabled && aiRow.api_key_encrypted) {
+        try {
+          aiConfig = {
+            provider: aiRow.provider,
+            model: aiRow.model,
+            api_key: decryptSecret(aiRow.api_key_encrypted, env.AI_ENCRYPTION_KEY),
+            base_url: aiRow.base_url,
+          };
+        } catch {
+          // Never block daily challenge generation if decryption fails
+          aiConfig = undefined;
+        }
+      }
+    }
+
     const generated = await callEngine<{
       exercise_type: "sudoku" | "visual_memory" | "color_memory";
       selection_mode: string;
@@ -123,6 +155,7 @@ challengesRouter.get("/challenges/today", async (req: AuthenticatedRequest, res,
         color_memory_observation_sec: prog.color_memory_obs_sec,
       },
       icon_pool: iconsRes.rows,
+      ...(aiConfig ? { ai_config: aiConfig } : {}),
     });
 
     if (!generated) {

@@ -124,6 +124,17 @@ export interface HistoryResponse {
   total: number;
 }
 
+export type AIProvider = "gemini" | "nvidia" | "openai_compatible";
+
+export interface AISettings {
+  enabled: boolean;
+  provider: AIProvider;
+  model: string;
+  baseUrl: string | null;
+  hasApiKey: boolean;
+  encryptionConfigured: boolean;
+}
+
 export class ApiError extends Error {
   status: number;
   code?: string;

@@ -12,7 +12,7 @@ from schemas.exercises import (
     ValidateVisualMemoryRequest,
     ValidateVisualMemoryResponse,
 )
-from exercise_selectors.rule_based import select_exercise
+from exercise_selectors.ai_selector import select_exercise_with_optional_ai
 from validators.color_memory import validate_color_stage
 from validators.visual_memory import validate_visual_memory_answer
 
@@ -38,7 +38,7 @@ def select_and_generate(
     x_internal_api_key: str | None = Header(default=None),
 ) -> SelectAndGenerateResponse:
     _verify_internal_key(x_internal_api_key)
-    exercise_type, reason = select_exercise(context)
+    exercise_type, selection_mode, reason = select_exercise_with_optional_ai(context)
 
     if exercise_type == "sudoku":
         payload, config_hash = generate_sudoku(
@@ -59,7 +59,7 @@ def select_and_generate(
 
     return SelectAndGenerateResponse(
         exercise_type=exercise_type,
-        selection_mode="deterministic",
+        selection_mode=selection_mode,
         selection_reason=reason,
         config_hash=config_hash,
         observation_duration_sec=obs_sec,

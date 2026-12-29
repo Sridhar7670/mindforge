@@ -17,6 +17,13 @@ class DifficultyParams(BaseModel):
     color_memory_observation_sec: int = 60
 
 
+class AIConfig(BaseModel):
+    provider: Literal["gemini", "nvidia", "openai_compatible"] = "gemini"
+    model: str = "gemini-2.0-flash"
+    api_key: str
+    base_url: str | None = None
+
+
 class SelectionContext(BaseModel):
     routine_day: int = Field(ge=1)
     current_streak: int = Field(ge=0)
@@ -28,6 +35,7 @@ class SelectionContext(BaseModel):
     recent_config_hashes: list[str] = Field(default_factory=list)
     difficulty_params: DifficultyParams = Field(default_factory=DifficultyParams)
     icon_pool: list[IconItem] = Field(default_factory=list)
+    ai_config: AIConfig | None = None
 
 
 class SelectAndGenerateResponse(BaseModel):

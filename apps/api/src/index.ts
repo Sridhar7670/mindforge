@@ -9,6 +9,7 @@ import { seedMemoryIcons } from "./db/seed";
 import { csrfOriginCheck } from "./middleware/auth";
 import { authRouter } from "./routes/auth";
 import { challengesRouter } from "./routes/challenges";
+import { settingsRouter } from "./routes/settings";
 
 const logger = pino({ level: env.NODE_ENV === "production" ? "info" : "debug" });
 const app = express();
@@ -68,6 +69,7 @@ app.get("/api/health", async (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api", challengesRouter);
+app.use("/api", settingsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({
