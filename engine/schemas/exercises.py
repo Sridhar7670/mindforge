@@ -36,11 +36,12 @@ class SelectionContext(BaseModel):
     difficulty_params: DifficultyParams = Field(default_factory=DifficultyParams)
     icon_pool: list[IconItem] = Field(default_factory=list)
     ai_config: AIConfig | None = None
+    force_exercise: ExerciseType | None = None
 
 
 class SelectAndGenerateResponse(BaseModel):
     exercise_type: ExerciseType
-    selection_mode: Literal["deterministic", "agent", "fallback"] = "deterministic"
+    selection_mode: Literal["deterministic", "agent", "fallback", "user_choice"] = "deterministic"
     selection_reason: str
     config_hash: str
     observation_duration_sec: int | None = None

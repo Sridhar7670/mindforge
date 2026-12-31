@@ -8,7 +8,7 @@ import {
   sanitizeChallengeForClient,
 } from "../services/challenge-sanitizer";
 import { decryptSecret } from "../services/crypto";
-import { getLocalDateString, toYmdString } from "../services/dates";
+import { getLocalDateString, getLocalWeekStartYmd, toYmdString } from "../services/dates";
 import {
   buildStreakSummary,
   calculateNextStreak,
@@ -45,6 +45,27 @@ async function callEngine<T>(path: string, body: unknown): Promise<T | null> {
   } catch {
     return null;
   }
+}
+
+const WEEKLY_CUSTOM_CHOICE_LIMIT = 3;
+
+async function getWeeklyChoices(userId: string, localToday: string) {
+  const weekStart = getLocalWeekStartYmd(localToday);
+  const res = await pool.query<{ used: number }>(
+    `SELECT COUNT(*)::int AS used
+     FROM daily_challenges
+     WHERE user_id = $1
+       AND selection_mode = 'user_choice'
+       AND challenge_date >= $2::date`,
+    [userId, weekStart]
+  );
+  const used = res.rows[0]?.used ?? 0;
+  return {
+    limit: WEEKLY_CUSTOM_CHOICE_LIMIT,
+    used,
+    remaining: Math.max(0, WEEKLY_CUSTOM_CHOICE_LIMIT - used),
+    weekStart,
+  };
 }
 
 challengesRouter.get("/challenges/today", async (req: AuthenticatedRequest, res, next) => {
@@ -84,6 +105,7 @@ challengesRouter.get("/challenges/today", async (req: AuthenticatedRequest, res,
       res.status(200).json({
         challenge: sanitizeChallengeForClient(existingRes.rows[0]),
         streak: buildStreakSummary(prog, localToday),
+        weeklyChoices: await getWeeklyChoices(userId, localToday),
       });
       return;
     }
@@ -206,11 +228,175 @@ challengesRouter.get("/challenges/today", async (req: AuthenticatedRequest, res,
     res.status(200).json({
       challenge: sanitizeChallengeForClient(saved),
       streak: buildStreakSummary(prog, localToday),
+      weeklyChoices: await getWeeklyChoices(userId, localToday),
     });
   } catch (err) {
     next(err);
   }
 });
+
+const chooseExerciseSchema = z.object({
+  exerciseType: z.enum(["sudoku", "visual_memory", "color_memory"]),
+});
+
+challengesRouter.post(
+  "/challenges/today/choose",
+  async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const parsed = chooseExerciseSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: { code: "VALIDATION_ERROR", message: "Invalid exercise type" },
+        });
+        return;
+      }
+
+      const userId = req.user!.sub;
+      const userRes = await pool.query<{ timezone: string }>(
+        "SELECT timezone FROM users WHERE id = $1",
+        [userId]
+      );
+      if (!userRes.rows[0]) {
+        res.status(401).json({
+          error: { code: "UNAUTHENTICATED", message: "User not found" },
+        });
+        return;
+      }
+
+      const progRes = await pool.query<ProgressionRow>(
+        "SELECT * FROM user_progression WHERE user_id = $1",
+        [userId]
+      );
+      const prog = progRes.rows[0];
+      if (!prog) {
+        res.status(404).json({
+          error: { code: "NOT_FOUND", message: "User progression not found" },
+        });
+        return;
+      }
+
+      const localToday = getLocalDateString(userRes.rows[0].timezone);
+      const existingRes = await pool.query<ChallengeRecord>(
+        `SELECT * FROM daily_challenges WHERE user_id = $1 AND challenge_date = $2::date`,
+        [userId, localToday]
+      );
+      const existing = existingRes.rows[0];
+
+      if (existing?.status === "completed") {
+        res.status(409).json({
+          error: {
+            code: "ALREADY_COMPLETED",
+            message: "Today's challenge is already completed.",
+          },
+        });
+        return;
+      }
+
+      const weekly = await getWeeklyChoices(userId, localToday);
+      const alreadyChoseToday = existing?.selection_mode === "user_choice";
+      if (!alreadyChoseToday && weekly.remaining <= 0) {
+        res.status(403).json({
+          error: {
+            code: "WEEKLY_CHOICE_LIMIT",
+            message:
+              "You have used all 3 custom choices for this week. Follow the MindForge plan until Monday.",
+          },
+        });
+        return;
+      }
+
+      const recentRes = await pool.query<{
+        exercise_type: "sudoku" | "visual_memory" | "color_memory";
+        config_hash: string;
+      }>(
+        `SELECT exercise_type, config_hash
+         FROM daily_challenges
+         WHERE user_id = $1
+         ORDER BY challenge_date DESC
+         LIMIT 14`,
+        [userId]
+      );
+
+      const iconsRes = await pool.query<{ id: string; label: string; icon_key: string }>(
+        "SELECT id, label, icon_key FROM memory_icons WHERE is_active = true"
+      );
+
+      const generated = await callEngine<{
+        exercise_type: "sudoku" | "visual_memory" | "color_memory";
+        selection_mode: string;
+        selection_reason: string;
+        config_hash: string;
+        observation_duration_sec: number | null;
+        payload: Record<string, unknown>;
+      }>("/internal/select-and-generate", {
+        routine_day: prog.routine_day,
+        current_streak: buildStreakSummary(prog, localToday).currentStreak,
+        last_exercise: recentRes.rows[0]?.exercise_type ?? null,
+        available_exercises: ["sudoku", "visual_memory", "color_memory"],
+        recent_exercises: recentRes.rows.map((r) => r.exercise_type),
+        recent_config_hashes: recentRes.rows.map((r) => r.config_hash),
+        difficulty_params: {
+          sudoku_difficulty: prog.sudoku_difficulty,
+          visual_memory_observation_sec: prog.visual_memory_obs_sec,
+          color_memory_observation_sec: prog.color_memory_obs_sec,
+        },
+        icon_pool: iconsRes.rows,
+        force_exercise: parsed.data.exerciseType,
+      });
+
+      if (!generated) {
+        res.status(503).json({
+          error: { code: "ENGINE_UNAVAILABLE", message: "Exercise engine unavailable" },
+        });
+        return;
+      }
+
+      const initialSessionState =
+        generated.exercise_type === "color_memory"
+          ? { currentStage: 1 }
+          : generated.exercise_type === "visual_memory"
+            ? { answeredIds: [] }
+            : {};
+
+      const savedRes = await pool.query<ChallengeRecord>(
+        `INSERT INTO daily_challenges (
+          user_id, challenge_date, routine_day, exercise_type, config_hash,
+          selection_mode, selection_reason, observation_duration_sec, payload, session_state
+        )
+        VALUES ($1, $2::date, $3, $4, $5, 'user_choice', $6, $7, $8::jsonb, $9::jsonb)
+        ON CONFLICT (user_id, challenge_date) DO UPDATE SET
+          exercise_type = EXCLUDED.exercise_type,
+          config_hash = EXCLUDED.config_hash,
+          selection_mode = 'user_choice',
+          selection_reason = EXCLUDED.selection_reason,
+          observation_duration_sec = EXCLUDED.observation_duration_sec,
+          payload = EXCLUDED.payload,
+          session_state = EXCLUDED.session_state,
+          updated_at = now()
+        RETURNING *`,
+        [
+          userId,
+          localToday,
+          prog.routine_day,
+          generated.exercise_type,
+          generated.config_hash,
+          generated.selection_reason,
+          generated.observation_duration_sec,
+          JSON.stringify(generated.payload),
+          JSON.stringify(initialSessionState),
+        ]
+      );
+
+      res.status(200).json({
+        challenge: sanitizeChallengeForClient(savedRes.rows[0]),
+        streak: buildStreakSummary(prog, localToday),
+        weeklyChoices: await getWeeklyChoices(userId, localToday),
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 challengesRouter.get("/challenges/:id", async (req: AuthenticatedRequest, res, next) => {
   try {

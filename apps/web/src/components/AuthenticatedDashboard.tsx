@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, Flame, History, RotateCcw, Settings, Trophy } from "lucide-react";
+import {
+  CheckCircle2,
+  Flame,
+  History,
+  RotateCcw,
+  Settings,
+  Sparkles,
+  Trophy,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ColorMemoryExercise } from "@/components/ColorMemoryExercise";
 import { Footer } from "@/components/Footer";
@@ -13,11 +21,15 @@ import {
   formatExerciseLabel,
   type ColorMemoryPayload,
   type DailyChallenge,
+  type ExerciseType,
+  type HistoryItem,
+  type HistoryResponse,
   type StreakSummary,
   type SudokuPayload,
   type TodayChallengeResponse,
   type UserProfile,
   type VisualMemoryPayload,
+  type WeeklyChoices,
 } from "@/lib/api";
 
 interface AuthenticatedDashboardProps {
@@ -26,6 +38,32 @@ interface AuthenticatedDashboardProps {
   onLogout: () => void;
 }
 
+const GAME_COLLECTION: Array<{
+  type: ExerciseType;
+  title: string;
+  desc: string;
+  accent: string;
+}> = [
+  {
+    type: "sudoku",
+    title: "Sudoku",
+    desc: "Paper-first 9×9 logical deduction with a unique solution.",
+    accent: "text-[#22D3EE] border-[#22D3EE]/30 bg-[#22D3EE]/10",
+  },
+  {
+    type: "visual_memory",
+    title: "Spatial Memory",
+    desc: "Observe a 3×3 icon & colour matrix, then recall positions.",
+    accent: "text-[#A78BFA] border-[#8B5CF6]/35 bg-[#8B5CF6]/10",
+  },
+  {
+    type: "color_memory",
+    title: "Colour Reconstruction",
+    desc: "Rebuild fixed colour patterns across stages 1→9 from scratch.",
+    accent: "text-[#F59E0B] border-[#F59E0B]/30 bg-[#F59E0B]/10",
+  },
+];
+
 export function AuthenticatedDashboard({
   user,
   logoutError,
@@ -33,18 +71,36 @@ export function AuthenticatedDashboard({
 }: AuthenticatedDashboardProps) {
   const [challenge, setChallenge] = useState<DailyChallenge | null>(null);
   const [streak, setStreak] = useState<StreakSummary | null>(null);
+  const [weeklyChoices, setWeeklyChoices] = useState<WeeklyChoices | null>(null);
+  const [lastCompleted, setLastCompleted] = useState<HistoryItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [completing, setCompleting] = useState(false);
+  const [switching, setSwitching] = useState<ExerciseType | null>(null);
   const [resetting, setResetting] = useState(false);
 
   const loadToday = useCallback(async () => {
     setError("");
     setLoading(true);
     try {
-      const res = await apiFetch<TodayChallengeResponse>("/api/challenges/today");
-      setChallenge(res.challenge);
-      setStreak(res.streak);
+      const [todayRes, historyRes] = await Promise.all([
+        apiFetch<TodayChallengeResponse>("/api/challenges/today"),
+        apiFetch<HistoryResponse>("/api/history?limit=5&offset=0").catch(() => ({
+          items: [],
+          total: 0,
+        })),
+      ]);
+      setChallenge(todayRes.challenge);
+      setStreak(todayRes.streak);
+      setWeeklyChoices(todayRes.weeklyChoices ?? null);
+      const prevDone =
+        historyRes.items.find(
+          (item) =>
+            item.status === "completed" &&
+            item.id !== todayRes.challenge.id
+        ) ?? null;
+      setLastCompleted(prevDone);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to load today's challenge"
@@ -61,6 +117,7 @@ export function AuthenticatedDashboard({
   async function handleComplete() {
     if (!challenge || completing) return;
     setError("");
+    setNotice("");
     setCompleting(true);
     try {
       const res = await apiFetch<TodayChallengeResponse>(
@@ -69,6 +126,9 @@ export function AuthenticatedDashboard({
       );
       setChallenge(res.challenge);
       setStreak(res.streak);
+      setNotice(
+        `Day ${res.challenge.routineDay} complete! Come back tomorrow for Day ${res.challenge.routineDay + 1} — a fresh challenge awaits.`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to mark complete");
     } finally {
@@ -76,9 +136,39 @@ export function AuthenticatedDashboard({
     }
   }
 
+  async function handleChooseExercise(exerciseType: ExerciseType) {
+    if (!challenge || switching) return;
+    setError("");
+    setNotice("");
+    setSwitching(exerciseType);
+    try {
+      const res = await apiFetch<TodayChallengeResponse>(
+        "/api/challenges/today/choose",
+        {
+          method: "POST",
+          body: JSON.stringify({ exerciseType }),
+        }
+      );
+      setChallenge(res.challenge);
+      setStreak(res.streak);
+      setWeeklyChoices(res.weeklyChoices ?? null);
+      const rem = res.weeklyChoices?.remaining ?? 0;
+      setNotice(
+        `Switched today's challenge to ${formatExerciseLabel(exerciseType)}. You have ${rem} custom choice${rem === 1 ? "" : "s"} left this week (resets every Monday).`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to switch exercise"
+      );
+    } finally {
+      setSwitching(null);
+    }
+  }
+
   async function handleResetStreak() {
     if (resetting) return;
     setError("");
+    setNotice("");
     setResetting(true);
     try {
       await apiFetch<{ streak: StreakSummary }>("/api/streak/reset", {
@@ -93,6 +183,12 @@ export function AuthenticatedDashboard({
   }
 
   const isCompleted = challenge?.status === "completed";
+  const currentDay = challenge?.routineDay ?? streak?.routineDay ?? 1;
+  const alreadyChoseToday = challenge?.selectionMode === "user_choice";
+  const canSwitch =
+    !isCompleted &&
+    weeklyChoices !== null &&
+    (weeklyChoices.remaining > 0 || alreadyChoseToday);
 
   return (
     <div className="min-h-screen">
@@ -158,12 +254,46 @@ export function AuthenticatedDashboard({
                 </div>
                 <div className="rounded-xl border border-white/[0.08] bg-[#0B0C1E] px-4 py-3 text-center">
                   <div className="text-xl font-bold text-[#22D3EE]">
-                    Day {challenge?.routineDay ?? streak.routineDay}
+                    Day {currentDay}
                   </div>
                   <div className="text-[11px] text-[#94A3B8]">of 90</div>
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Journey & Tomorrow Teaser */}
+          <div className="mt-5 flex flex-col justify-between gap-3 border-t border-white/[0.07] pt-4 text-xs text-[#94A3B8] sm:flex-row sm:items-center">
+            <div className="space-y-1">
+              <p>
+                {lastCompleted ? (
+                  <>
+                    <span className="font-semibold text-[#34D399]">
+                      Last session (Day {lastCompleted.routineDay}):
+                    </span>{" "}
+                    Solved {formatExerciseLabel(lastCompleted.exerciseType)}.
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold text-[#CBD5E1]">
+                      Day 1 starts now:
+                    </span>{" "}
+                    Finish today&apos;s exercise to kick off your 90-day streak.
+                  </>
+                )}{" "}
+                <span className="text-[#CBD5E1]">
+                  Tomorrow (Day {currentDay + 1}) brings a fresh critical-thinking
+                  challenge.
+                </span>
+              </p>
+            </div>
+            <Link
+              href="/settings"
+              className="inline-flex shrink-0 items-center gap-1.5 font-medium text-[#A78BFA] hover:underline"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Classic or AI mode in Settings →
+            </Link>
           </div>
         </section>
 
@@ -189,6 +319,90 @@ export function AuthenticatedDashboard({
               {resetting ? "Resetting..." : "Reset to Day 1"}
             </button>
           </section>
+        )}
+
+        {/* Game Collection & Weekly Choice Budget */}
+        {!loading && challenge && (
+          <section className="rounded-2xl border border-white/[0.08] bg-[#0E0F24]/75 p-5 backdrop-blur-xl sm:p-6 print:hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-[#F8FAFC]">
+                  Your Critical-Thinking Collection
+                </h2>
+                <p className="text-xs text-[#94A3B8]">
+                  Pick your own game up to 3 days a week; the other 4 days follow
+                  our plan.
+                </p>
+              </div>
+              {weeklyChoices && (
+                <span
+                  className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                    weeklyChoices.remaining > 0
+                      ? "border-[#22D3EE]/35 bg-[#22D3EE]/10 text-[#22D3EE]"
+                      : "border-[#F59E0B]/35 bg-[#F59E0B]/10 text-[#FDE68A]"
+                  }`}
+                >
+                  {weeklyChoices.remaining} of {weeklyChoices.limit} custom
+                  choices left this week · resets Monday
+                </span>
+              )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {GAME_COLLECTION.map((game) => {
+                const isActive = challenge.exerciseType === game.type;
+                return (
+                  <div
+                    key={game.type}
+                    className={`flex flex-col justify-between rounded-xl border p-4 transition-colors ${
+                      isActive
+                        ? "border-[#6D4AFF]/70 bg-[#151632]/90"
+                        : "border-white/[0.08] bg-[#0B0C1E]/80"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${game.accent}`}
+                        >
+                          {game.title}
+                        </span>
+                        {isActive && (
+                          <span className="text-[10px] font-semibold text-[#34D399]">
+                            Active Today
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">
+                        {game.desc}
+                      </p>
+                    </div>
+
+                    {!isActive && !isCompleted && (
+                      <button
+                        type="button"
+                        disabled={!canSwitch || switching !== null}
+                        onClick={() => handleChooseExercise(game.type)}
+                        className="mt-3 w-full rounded-lg border border-[#2D3057] bg-[#13142B] px-3 py-1.5 text-xs font-semibold text-[#E2E8F0] transition-colors hover:border-[#6D4AFF] hover:bg-[#1B1D3A] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {switching === game.type
+                          ? "Switching..."
+                          : canSwitch
+                            ? "Choose for Today"
+                            : "Follow plan until Monday"}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {notice && (
+          <div className="rounded-xl border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-4 py-3 text-sm text-[#CFFAFE] print:hidden">
+            {notice}
+          </div>
         )}
 
         {(logoutError || error) && (
@@ -235,11 +449,13 @@ export function AuthenticatedDashboard({
                   </div>
                   <p className="mt-1 text-xs text-[#64748B]">
                     {challenge.challengeDate} · Day {challenge.routineDay} ·{" "}
-                    {challenge.selectionMode === "agent"
-                      ? "AI-Assisted"
-                      : challenge.selectionMode === "fallback"
-                        ? "Classic Mode (AI Fallback)"
-                        : "Classic Mode (Rule-Based)"}
+                    {challenge.selectionMode === "user_choice"
+                      ? "Your Custom Choice"
+                      : challenge.selectionMode === "agent"
+                        ? "AI-Assisted"
+                        : challenge.selectionMode === "fallback"
+                          ? "Classic Mode (AI Fallback)"
+                          : "Classic Mode (Rule-Based)"}
                   </p>
                 </div>
               </div>

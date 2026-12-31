@@ -89,9 +89,17 @@ export interface DailyChallenge {
   completedAt: string | null;
 }
 
+export interface WeeklyChoices {
+  limit: number;
+  used: number;
+  remaining: number;
+  weekStart: string;
+}
+
 export interface TodayChallengeResponse {
   challenge: DailyChallenge;
   streak: StreakSummary;
+  weeklyChoices?: WeeklyChoices;
 }
 
 export interface VerifyRecallResponse {

@@ -38,7 +38,12 @@ def select_and_generate(
     x_internal_api_key: str | None = Header(default=None),
 ) -> SelectAndGenerateResponse:
     _verify_internal_key(x_internal_api_key)
-    exercise_type, selection_mode, reason = select_exercise_with_optional_ai(context)
+    if context.force_exercise is not None:
+        exercise_type = context.force_exercise
+        selection_mode = "user_choice"
+        reason = f"User selected {exercise_type} using a weekly custom choice."
+    else:
+        exercise_type, selection_mode, reason = select_exercise_with_optional_ai(context)
 
     if exercise_type == "sudoku":
         payload, config_hash = generate_sudoku(

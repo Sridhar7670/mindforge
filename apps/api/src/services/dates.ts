@@ -51,3 +51,15 @@ export function diffCalendarDays(earlierYmd: string, laterYmd: string): number {
   const t2 = Date.UTC(y2, m2 - 1, d2);
   return Math.round((t2 - t1) / (24 * 60 * 60 * 1000));
 }
+
+/**
+ * Returns the YYYY-MM-DD for Monday of the ISO week containing `localYmd`.
+ */
+export function getLocalWeekStartYmd(localYmd: string): string {
+  const [y, m, d] = localYmd.split("-").map(Number);
+  const utc = new Date(Date.UTC(y, m - 1, d));
+  const dayOfWeek = utc.getUTCDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+  const daysSinceMonday = (dayOfWeek + 6) % 7;
+  utc.setUTCDate(utc.getUTCDate() - daysSinceMonday);
+  return utc.toISOString().slice(0, 10);
+}
