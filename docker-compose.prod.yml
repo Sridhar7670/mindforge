@@ -1,0 +1,24 @@
+# Production Docker Compose override.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Note: Put a reverse proxy (Caddy/Nginx/ALB) in front of `web` (3000) and `api` (4000)
+# under the same site over HTTPS so HttpOnly + Secure + SameSite=Lax cookies work cleanly.
+
+services:
+  db:
+    ports: !reset []
+
+  engine:
+    ports: !reset []
+
+  api:
+    environment:
+      NODE_ENV: production
+    # Require explicit secrets in production (no dev fallbacks)
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:4000:4000"
+
+  web:
+    ports:
+      - "127.0.0.1:3000:3000"

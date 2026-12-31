@@ -9,6 +9,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Added CI and deployment readiness:
+  - `.github/workflows/ci.yml` running Express API build/tests, Next.js typecheck, and Python `pytest`.
+  - `docker-compose.prod.yml` production override (keeps `db` and `engine` private, binds `web`/`api` to localhost for reverse proxy).
+  - `docs/engineering/DEPLOYMENT_GUIDE.md` covering production env vars, migrations, HTTPS cookie/CORS setup, VPS Compose, and PaaS options.
+  - Updated `.gitignore` to ignore `*.tsbuildinfo` and `next-env.d.ts`.
 - Implemented Profile timezone editing (`PATCH /api/profile`) and optional BYOK AI-Assisted Exercise Selection (`T-037`):
   - `apps/api/migrations/002_ai_settings.sql` and AES-256-GCM encryption helper (`apps/api/src/services/crypto.ts`) + unit tests.
   - `apps/api/src/routes/settings.ts` (`PATCH /api/profile`, `GET/PUT/DELETE /api/settings/ai` — never returns stored secrets).
