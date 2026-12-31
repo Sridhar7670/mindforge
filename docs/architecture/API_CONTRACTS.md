@@ -83,6 +83,12 @@ Standard HTTP codes: `400` validation, `401` unauthenticated, `403` forbidden, `
     "lastCompletedDate": "2026-12-23",
     "isStreakLost": false,
     "routineDay": 5
+  },
+  "weeklyChoices": {
+    "limit": 3,
+    "used": 0,
+    "remaining": 3,
+    "weekStart": "2026-12-28"
   }
 }
 ```
@@ -92,6 +98,11 @@ Standard HTTP codes: `400` validation, `401` unauthenticated, `403` forbidden, `
 
 - **`GET /api/challenges/:id`** *(auth required)* — Owner: `apps/api`
   - Returns a single persisted challenge belonging to the authenticated user.
+
+- **`POST /api/challenges/today/choose`** *(auth required)* — Owner: `apps/api`
+  - Body: `{ "exerciseType": "sudoku" | "visual_memory" | "color_memory" }`
+  - Switches today's `pending` challenge to the user's chosen exercise (limited to **3 days per ISO week**, resetting Monday in user's local timezone; returns `403 WEEKLY_CHOICE_LIMIT` once exhausted, `409` if already completed).
+  - `200`: `{ "challenge": DailyChallenge, "streak": StreakSummary, "weeklyChoices": WeeklyChoices }`
 
 ### Exercise Interaction Validation (Game State Only)
 - **`POST /api/challenges/:id/verify-recall`** *(auth required, `visual_memory` only)* — Owner: `apps/api` (delegates validation to `engine`).
@@ -130,6 +141,15 @@ Standard HTTP codes: `400` validation, `401` unauthenticated, `403` forbidden, `
   - `200`: `{ "items": HistoryItem[], "total": number }`
   - `HistoryItem`: `{ "id": "uuid", "challengeDate": "2026-12-23", "routineDay": 4, "exerciseType": "sudoku", "status": "completed", "completedAt": "..." }`
 
+### Optional BYOK AI Settings
+- **`GET /api/settings/ai`** *(auth required)* — Owner: `apps/api`
+  - Returns `{ "enabled": boolean, "provider": "gemini" | "openrouter" | "nvidia" | "openai_compatible", "model": string, "baseUrl": string | null, "hasApiKey": boolean, "encryptionConfigured": boolean }` (never returns stored API keys).
+- **`PUT /api/settings/ai`** *(auth required)* — Owner: `apps/api`
+  - Body: `{ "enabled": boolean, "provider": ..., "model": string, "baseUrl"?: string | null, "apiKey"?: string, "clearApiKey"?: boolean }`
+  - Encrypts `apiKey` server-side with AES-256-GCM (`AI_ENCRYPTION_KEY`); returns `503 ENCRYPTION_NOT_CONFIGURED` if saving a key without `AI_ENCRYPTION_KEY`.
+- **`DELETE /api/settings/ai`** *(auth required)* — Owner: `apps/api`
+  - Removes user AI settings and stored encrypted key.
+
 ---
 
 ## 3. Internal Engine API (`engine` — FastAPI Python)
@@ -139,7 +159,7 @@ Called **exclusively** by `apps/api` via `http://engine:8000`. Optional header: 
 - **`GET /health`** — Owner: `engine`
   - Returns `{ "status": "ok" }`.
 
-- **`POST /internal/select-and-generate`** — Owner: `engine` (agent + deterministic generators)
+- **`POST /internal/select-and-generate`** — Owner: `engine` (selector + deterministic generators; supports optional `ai_config` for BYOK recommendation and optional `force_exercise` for user custom choices)
   - Request:
 ```json
 {
@@ -170,10 +190,6 @@ Called **exclusively** by `apps/api` via `http://engine:8000`. Optional header: 
   "payload": { "...validated exercise payload..." }
 }
 ```
-
-- **`POST /internal/generate/sudoku`** — Direct deterministic endpoint (useful for testing/debugging).
-- **`POST /internal/generate/visual-memory`** — Direct deterministic endpoint.
-- **`POST /internal/generate/color-memory`** — Direct deterministic endpoint.
 
 - **`POST /internal/validate/visual-memory`** — Owner: `engine`
   - Validates a user's recall answer against the stored board + question definition.

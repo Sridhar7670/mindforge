@@ -76,7 +76,7 @@ Persists one challenge per user per calendar day (serves as both active challeng
 | `exercise_type` | `varchar(32)` | `NOT NULL` | `'sudoku' | 'visual_memory' | 'color_memory'` |
 | `config_hash` | `varchar(128)` | `NOT NULL` | SHA-256 hash to prevent recent repetition |
 | `status` | `varchar(20)` | `NOT NULL`, default `'pending'` | `'pending' | 'completed'` |
-| `selection_mode` | `varchar(20)` | `NOT NULL`, default `'deterministic'` | `'deterministic'` (future: `'agent' | 'fallback'`) |
+| `selection_mode` | `varchar(20)` | `NOT NULL`, default `'deterministic'` | `'deterministic' | 'agent' | 'fallback' | 'user_choice'` |
 | `selection_reason` | `text` | `NULL` | Brief reason from selector |
 | `observation_duration_sec` | `integer` | `NULL` | Snapshot used for this challenge |
 | `payload` | `jsonb` | `NOT NULL` | Exercise data (no Sudoku solution stored/exposed) |
@@ -90,10 +90,23 @@ Persists one challenge per user per calendar day (serves as both active challeng
 - **Check constraints:**
   - `exercise_type IN ('sudoku', 'visual_memory', 'color_memory')`
   - `status IN ('pending', 'completed')`
-  - `selection_mode IN ('deterministic', 'agent', 'fallback')`
+  - `selection_mode IN ('deterministic', 'agent', 'fallback', 'user_choice')`
 - **Indexes:**
   - `idx_daily_challenges_user_date_desc` on `(user_id, challenge_date DESC)` — fast history & recent-exercises lookup.
   - `idx_daily_challenges_user_hash` on `(user_id, exercise_type, config_hash)` — fast recent-configuration deduplication.
+
+### `user_ai_settings`
+Stores optional per-user BYOK AI selector settings (`002_ai_settings.sql`, `003_add_openrouter_provider.sql`). Never stores plaintext API keys.
+
+| Column | Type | Constraints | Notes |
+| --- | --- | --- | --- |
+| `user_id` | `uuid` | `PK`, `FK -> users.id ON DELETE CASCADE` | |
+| `enabled` | `boolean` | `NOT NULL`, default `false` | |
+| `provider` | `varchar(32)` | `NOT NULL`, `CHECK (provider IN ('gemini', 'openrouter', 'nvidia', 'openai_compatible'))` | |
+| `model` | `varchar(120)` | `NOT NULL`, default `'gemini-2.0-flash'` | |
+| `base_url` | `text` | `NULL` | Used for OpenAI-compatible endpoints |
+| `api_key_encrypted` | `text` | `NULL` | AES-256-GCM ciphertext (`iv:tag:data`) |
+| `updated_at` | `timestamptz` | `NOT NULL`, default `now()` | |
 
 ### `streak_resets` *(optional lightweight audit table)*
 If desired, tracks explicit streak resets without destroying past `daily_challenges` rows.

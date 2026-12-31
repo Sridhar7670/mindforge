@@ -55,8 +55,8 @@ mindforge/
 │   ├── web/              # Next.js + React + TS + Tailwind (UI ONLY, talks only to apps/api)
 │   └── api/              # Express + TS + pg (raw SQL) (PRIMARY API, owns DB, auth, streaks, history)
 ├── engine/               # Python ~3.x + FastAPI + Pydantic (stateless exercise & selector engine)
-│   ├── selectors/        # rule_based.py (default) & ai_selector.py (optional BYOK)
-│   ├── providers/        # Modular LLM provider adapters (e.g. Gemini, NVIDIA)
+│   ├── exercise_selectors/ # rule_based.py (default) & ai_selector.py (optional BYOK)
+│   ├── providers/        # Modular LLM provider adapters (e.g. Gemini, OpenRouter, NVIDIA)
 │   ├── generators/       # sudoku.py, visual_memory.py, color_memory.py, reasoning.py (future)
 │   ├── validators/       # Deterministic puzzle/game-state validators
 │   ├── schemas/          # Pydantic request/response contracts
@@ -83,7 +83,7 @@ mindforge/
 | `apps/web` | UI rendering, drag-and-drop, observation timers, calling `apps/api` | Call `engine` directly, access PostgreSQL, compute streaks, generate/validate Sudoku |
 | `apps/api` | Auth, users, daily challenge lifecycle, PostgreSQL, SQL migrations, streaks, progression, calling `engine`, request validation | Implement Sudoku/memory generation logic in TS, expose internal `engine` routes publicly |
 | `engine` | Deterministic generators & validators, rule-based exercise selector (default) + optional modular AI-assisted selector, Pydantic validation | Connect to PostgreSQL, fetch user history/streaks/profiles, persist state, use LLMs to validate Sudoku |
-| Selectors (`engine/selectors`) | Selecting next exercise from backend-provided structured context (kept separate from generators) | Access DB, call external user-data APIs, modify records, invent unvalidated puzzles, return free-form prose to frontend |
+| Selectors (`engine/exercise_selectors`) | Selecting next exercise from backend-provided structured context (kept separate from generators) | Access DB, call external user-data APIs, modify records, invent unvalidated puzzles, return free-form prose to frontend |
 | `infrastructure/terraform` | Optional AWS deployment blueprint | Create/apply cloud resources without explicit user instruction |
 
 ---

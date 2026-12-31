@@ -1,8 +1,8 @@
 # Exercise Selection Design — MindForge
 
 MindForge uses a **hybrid exercise-selection architecture**:
-- **Classic Mode (Default):** A deterministic **Rule-Based Exercise Selector** (`engine/selectors/rule_based.py`). Works 100% without any LLM API key or external AI cost.
-- **AI-Assisted Mode (Optional — BYOK):** Users can optionally enable an **AI-Assisted Exercise Selector** (`engine/selectors/ai_selector.py`) using their own provider, model, and API key (e.g., Google Gemini, NVIDIA, or other supported providers via `engine/providers/`).
+- **Classic Mode (Default):** A deterministic **Rule-Based Exercise Selector** (`engine/exercise_selectors/rule_based.py`). Works 100% without any LLM API key or external AI cost.
+- **AI-Assisted Mode (Optional — BYOK):** Users can optionally enable an **AI-Assisted Exercise Selector** (`engine/exercise_selectors/ai_selector.py`) using their own provider, model, and API key (e.g., Google Gemini, OpenRouter, NVIDIA, or OpenAI-compatible via `engine/providers/`).
 
 > **Naming & scope rule:** Simple Python `if/else` logic is called the **Rule-Based Exercise Selector** (not an "AI agent"). No LangChain, LangGraph, RAG, embeddings, or vector databases.
 
@@ -10,7 +10,7 @@ MindForge uses a **hybrid exercise-selection architecture**:
 
 ## 1. Responsibilities & Strict Boundaries
 
-### Selectors (`engine/selectors/`) MUST:
+### Selectors (`engine/exercise_selectors/`) MUST:
 - Accept **only** the structured context object constructed by `apps/api`.
 - Consider `current_streak`, `last_exercise`, `available_exercises`, `progression_stage` (`routine_day`), `recent_exercises`, and `recent_config_hashes`.
 - Return a valid exercise type from `available_exercises` plus a short `selection_reason`.

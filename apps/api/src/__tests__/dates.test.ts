@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   diffCalendarDays,
   getLocalDateString,
+  getLocalWeekStartYmd,
   isValidIanaTimeZone,
   toYmdString,
 } from "../services/dates";
@@ -57,5 +58,13 @@ describe("diffCalendarDays", () => {
     assert.equal(diffCalendarDays("2026-12-20", "2026-12-27"), 7);
     assert.equal(diffCalendarDays("2026-12-31", "2027-01-01"), 1);
     assert.equal(diffCalendarDays("2024-02-28", "2024-03-01"), 2);
+  });
+});
+
+describe("getLocalWeekStartYmd", () => {
+  it("returns Monday of the ISO week across midweek, Sunday, and year boundaries", () => {
+    assert.equal(getLocalWeekStartYmd("2026-12-28"), "2026-12-28"); // Monday
+    assert.equal(getLocalWeekStartYmd("2026-12-31"), "2026-12-28"); // Thursday
+    assert.equal(getLocalWeekStartYmd("2027-01-03"), "2026-12-28"); // Sunday across year boundary
   });
 });

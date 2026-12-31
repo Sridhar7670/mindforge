@@ -1,6 +1,7 @@
 from generators.color_memory import generate_color_memory
 from generators.sudoku import generate_sudoku
 from generators.visual_memory import generate_visual_memory
+from main import INTERNAL_API_KEY, select_and_generate
 from schemas.exercises import ColorPlacement, SelectionContext
 from exercise_selectors.rule_based import select_exercise
 from validators.color_memory import validate_color_stage
@@ -68,3 +69,15 @@ def test_rule_based_selector_avoids_last_exercise() -> None:
     )
     selected, _ = select_exercise(ctx)
     assert selected == "color_memory"
+
+
+def test_select_and_generate_honors_force_exercise() -> None:
+    ctx = SelectionContext(
+        routine_day=1,
+        current_streak=0,
+        force_exercise="color_memory",
+    )
+    res = select_and_generate(ctx, x_internal_api_key=INTERNAL_API_KEY or None)
+    assert res.exercise_type == "color_memory"
+    assert res.selection_mode == "user_choice"
+    assert len(res.payload["pattern"]) == 9
