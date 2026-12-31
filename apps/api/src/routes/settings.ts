@@ -79,7 +79,7 @@ settingsRouter.patch("/profile", async (req: AuthenticatedRequest, res, next) =>
 interface AISettingsRow {
   user_id: string;
   enabled: boolean;
-  provider: "gemini" | "nvidia" | "openai_compatible";
+  provider: "gemini" | "openrouter" | "nvidia" | "openai_compatible";
   model: string;
   base_url: string | null;
   api_key_encrypted: string | null;
@@ -111,7 +111,7 @@ settingsRouter.get("/settings/ai", async (req: AuthenticatedRequest, res, next) 
 
 const updateAISettingsSchema = z.object({
   enabled: z.boolean(),
-  provider: z.enum(["gemini", "nvidia", "openai_compatible"]),
+  provider: z.enum(["gemini", "openrouter", "nvidia", "openai_compatible"]),
   model: z.string().trim().min(1).max(120),
   baseUrl: z
     .string()

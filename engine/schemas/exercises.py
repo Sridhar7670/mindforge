@@ -18,7 +18,7 @@ class DifficultyParams(BaseModel):
 
 
 class AIConfig(BaseModel):
-    provider: Literal["gemini", "nvidia", "openai_compatible"] = "gemini"
+    provider: Literal["gemini", "openrouter", "nvidia", "openai_compatible"] = "gemini"
     model: str = "gemini-2.0-flash"
     api_key: str
     base_url: str | None = None

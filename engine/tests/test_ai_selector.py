@@ -1,4 +1,5 @@
 from exercise_selectors.ai_selector import select_exercise_with_optional_ai
+from providers.factory import OPENROUTER_DEFAULT_BASE_URL, create_provider
 from schemas.exercises import AIConfig, SelectionContext
 
 
@@ -55,6 +56,12 @@ def test_ai_selector_falls_back_on_invalid_exercise() -> None:
     assert "Fallback" in reason
 
 
+def test_openrouter_provider_factory() -> None:
+    provider = create_provider("openrouter", api_key="or-key", model="")
+    assert provider.model == "openrouter/free"
+    assert provider.base_url == OPENROUTER_DEFAULT_BASE_URL
+
+
 def test_ai_selector_falls_back_on_provider_error() -> None:
     ctx = SelectionContext(
         routine_day=3,
@@ -68,3 +75,9 @@ def test_ai_selector_falls_back_on_provider_error() -> None:
     assert mode == "fallback"
     assert ex == "color_memory"
     assert "Fallback" in reason
+
+
+def test_openrouter_provider_factory() -> None:
+    provider = create_provider("openrouter", api_key="or-key", model="")
+    assert provider.model == "openrouter/free"
+    assert provider.base_url == OPENROUTER_DEFAULT_BASE_URL

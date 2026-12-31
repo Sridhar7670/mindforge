@@ -23,6 +23,7 @@ const COMMON_TIMEZONES = [
 
 const DEFAULT_MODELS: Record<AIProvider, string> = {
   gemini: "gemini-2.0-flash",
+  openrouter: "openrouter/free",
   nvidia: "meta/llama-3.1-8b-instruct",
   openai_compatible: "gpt-4o-mini",
 };
@@ -256,6 +257,52 @@ export default function SettingsPage() {
                   any key/quota error falls back to Classic Mode automatically.
                 </p>
 
+                <div className="mt-3 rounded-xl border border-white/[0.08] bg-[#0B0C1E]/90 px-4 py-3 text-xs text-[#CBD5E1]">
+                  <p className="font-semibold text-[#F8FAFC]">
+                    Need a free API key?
+                  </p>
+                  <p className="mt-1 text-[#94A3B8]">
+                    Create a free-tier key from{" "}
+                    <a
+                      href="https://openrouter.ai/keys"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-[#22D3EE] hover:underline"
+                    >
+                      OpenRouter
+                    </a>{" "}
+                    (use model <code>openrouter/free</code>),{" "}
+                    <a
+                      href="https://aistudio.google.com/apikey"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-[#22D3EE] hover:underline"
+                    >
+                      Google AI Studio (Gemini)
+                    </a>
+                    ,{" "}
+                    <a
+                      href="https://build.nvidia.com"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-[#22D3EE] hover:underline"
+                    >
+                      NVIDIA NIM
+                    </a>
+                    , or{" "}
+                    <a
+                      href="https://console.groq.com/keys"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-[#22D3EE] hover:underline"
+                    >
+                      Groq
+                    </a>{" "}
+                    (via OpenAI-Compatible with{" "}
+                    <code>https://api.groq.com/openai/v1</code>).
+                  </p>
+                </div>
+
                 {!ai.encryptionConfigured && (
                   <div className="mt-4 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-4 py-3 text-xs text-[#FDE68A]">
                     Server <code>AI_ENCRYPTION_KEY</code> is not set in this
@@ -294,6 +341,7 @@ export default function SettingsPage() {
                         }}
                         className="mt-1 w-full rounded-lg border border-[#2D3057] bg-[#08091A] px-3 py-2 text-sm text-[#F8FAFC]"
                       >
+                        <option value="openrouter">OpenRouter (Free models)</option>
                         <option value="gemini">Google Gemini</option>
                         <option value="nvidia">NVIDIA NIM</option>
                         <option value="openai_compatible">OpenAI-Compatible</option>

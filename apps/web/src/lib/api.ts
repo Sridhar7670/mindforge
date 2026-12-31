@@ -124,7 +124,7 @@ export interface HistoryResponse {
   total: number;
 }
 
-export type AIProvider = "gemini" | "nvidia" | "openai_compatible";
+export type AIProvider = "gemini" | "openrouter" | "nvidia" | "openai_compatible";
 
 export interface AISettings {
   enabled: boolean;
